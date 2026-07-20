@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiplicación con el Método de las Cajas</title>
+    <!-- Tailwind CSS for modern, adaptive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for clean, friendly icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter and Dyslexic-friendly/Readable styles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Lexend', 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .title-font {
+            font-family: 'Comfortaa', sans-serif;
+        }
+        /* Custom scrollbar for times table */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Animation transitions */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .scale-up {
+            animation: scaleUp 0.5s ease-out forwards;
+        }
+        @keyframes scaleUp {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        /* Focused Mode */
+        body.focused-mode #focus-toggle { background: #e0e7ff; border-color: #818cf8; }
+        body.focused-mode #focus-toggle i { transform: rotate(45deg); }
+        body.focused-mode aside { display: none !important; }
+        body.focused-mode main > section:first-child { grid-column: span 12 !important; }
+        body.focused-mode #floating-table-btn { display: flex !important; }
+        /* Position tooltip */
+        #pos-tooltip { border-color: #e2e8f0; }
+        #pos-tooltip::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 8px solid white;
+            filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1));
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white border-b border-slate-200 py-4 px-6 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-100 text-indigo-600 p-2.5 rounded-2xl">
+                    <i class="fa-solid fa-cubes-stacked text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold title-font text-indigo-900">Método de las Cajas</h1>
+                    <p class="text-xs text-slate-500">Aprende matemáticas de forma visual y estructurada</p>
+                </div>
+            </div>
+            
+            <!-- Focused Mode Toggle -->
+            <button id="focus-toggle" onclick="toggleFocusedMode()" class="flex items-center gap-2 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-full px-4 py-1.5 text-indigo-700 text-sm transition-all duration-200" title="Modo enfocado - oculta distracciones">
+                <i class="fa-solid fa-expand"></i>
+                <span class="hidden sm:inline text-xs font-semibold" id="focus-toggle-text">Modo Enfocado</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left Side: Interactive Work Area (7 Cols) -->
+        <section class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col gap-6 relative min-h-[650px]">
+            
+            <!-- Step Progress Indicator -->
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                
+                <div class="flex items-center gap-4" id="step-indicators">
+                    <div class="flex flex-col items-center gap-0.5">
+                        <span class="w-3 h-3 rounded-full bg-indigo-600" id="dot-0"></span>
+                        <span class="text-[9px] font-semibold text-indigo-600" id="label-0">Inicio</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-0.5">
+                        <span class="w-3 h-3 rounded-full bg-slate-200" id="dot-1"></span>
+                        <span class="text-[9px] font-semibold text-slate-400" id="label-1">Separar</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-0.5">
+                        <span class="w-3 h-3 rounded-full bg-slate-200" id="dot-2"></span>
+                        <span class="text-[9px] font-semibold text-slate-400" id="label-2">Multiplicar</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-0.5">
+                        <span class="w-3 h-3 rounded-full bg-slate-200" id="dot-3"></span>
+                        <span class="text-[9px] font-semibold text-slate-400" id="label-3">Sumar</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area - Swapped by JavaScript -->
+            <div id="workspace-content" class="fade-in flex-1 flex flex-col justify-between">
+                
+                <!-- STAGE 0: Setup / Choose Numbers -->
+                <div id="stage-setup" class="space-y-6">
+                    <div class="text-center max-w-md mx-auto space-y-2 mt-4">
+                        <i class="fa-solid fa-calculator text-indigo-400 text-3xl"></i>
+                        <h2 class="text-xl font-bold title-font text-slate-900">¿Qué multiplicación vamos a resolver?</h2>
+                    </div>
+
+                    <!-- Custom Input Form (arriba, para escribir directo) -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4 shadow-sm">
+                        <h3 class="text-sm font-bold text-slate-600 flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-indigo-400"></i> Escribe tu propia multiplicación:
+                        </h3>
+                        <div class="flex items-center justify-center gap-4">
+                            <div class="w-28">
+                                <label class="block text-xs font-semibold text-slate-400 mb-1 text-center">Multiplicando</label>
+                                <input type="number" id="custom-num1" min="1" placeholder="345"
+                                       onfocus="this.select()"
+                                        class="w-full text-center text-xl font-bold py-2.5 bg-white border-2 border-slate-200 rounded-xl focus:border-[3px] focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-slate-800 placeholder:text-slate-300">
+                             </div>
+                             <span class="text-2xl font-bold text-slate-300 mt-5">×</span>
+                            <div class="w-28">
+                                <label class="block text-xs font-semibold text-slate-400 mb-1 text-center">Multiplicador</label>
+                                <input type="number" id="custom-num2" min="1" placeholder="127"
+                                       onfocus="this.select()"
+                                        class="w-full text-center text-xl font-bold py-2.5 bg-white border-2 border-slate-200 rounded-xl focus:border-[3px] focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-slate-800 placeholder:text-slate-300">
+                             </div>
+                        </div>
+                        <p class="text-xs text-center text-slate-400">Números enteros positivos de cualquier tamaño.</p>
+                        
+                        <!-- Inline warning -->
+                        <div id="setup-warning" class="hidden p-3 bg-red-50 border border-red-200 text-red-800 text-xs rounded-xl flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span id="setup-warning-text"></span>
+                        </div>
+                    </div>
+
+                    <button onclick="startMultiplication()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md hover:shadow-lg transition duration-200 flex items-center justify-center gap-3">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-cubes-stacked"></i> Vamos a multiplicar</span>
+                    </button>
+
+                    <!-- Preset Options (referencia, debajo) -->
+                    <div>
+                        <p class="text-xs text-slate-400 mb-3 text-center">O elige un ejemplo rápido:</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="presetMultiplication(24, 6)" class="p-3 border-2 border-emerald-200 hover:border-emerald-400 bg-emerald-50/30 hover:bg-emerald-50 rounded-xl text-left transition duration-150 flex flex-col justify-between" style="min-height: 4.5rem;">
+                                <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Fácil</span>
+                                <span class="text-lg font-bold text-emerald-700">24 × 6</span>
+                            </button>
+                            
+                            <button onclick="presetMultiplication(42, 13)" class="p-3 border-2 border-amber-200 hover:border-amber-400 bg-amber-50/30 hover:bg-amber-50 rounded-xl text-left transition duration-150 flex flex-col justify-between" style="min-height: 4.5rem;">
+                                <span class="text-[10px] font-bold text-amber-600 uppercase tracking-wider">Medio</span>
+                                <span class="text-lg font-bold text-amber-700">42 × 13</span>
+                            </button>
+
+                            <button onclick="presetMultiplication(345, 127)" class="p-3 border-2 border-rose-200 hover:border-rose-400 bg-rose-50/30 hover:bg-rose-50 rounded-xl text-left transition duration-150 flex flex-col justify-between" style="min-height: 4.5rem;">
+                                <span class="text-[10px] font-bold text-rose-600 uppercase tracking-wider">Avanzado</span>
+                                <span class="text-lg font-bold text-rose-700">345 × 127</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STAGE 1: Decomposing Numbers (Descomponer) -->
+                <div id="stage-decompose" class="hidden space-y-6">
+                    <div class="bg-indigo-50/50 p-4 rounded-2xl flex gap-3 items-start border border-indigo-100/50">
+                        <i class="fa-solid fa-puzzle-piece text-indigo-400 text-xl"></i>
+                        <div>
+                            <h3 class="font-bold text-indigo-900 text-sm sm:text-base">Paso 1: Descomponer los números</h3>
+                            <p class="text-xs sm:text-sm text-indigo-700">Separa los números por su <span class="text-indigo-900 font-bold">valor posicional</span>. Escribe cuánto vale cada dígito.</p>
+                        </div>
+                    </div>
+
+                    <!-- Visual Breakdown Area -->
+                    <div class="space-y-6 my-4">
+                        <!-- Top Number Decomposition -->
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100 relative overflow-hidden">
+                            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-blue-500"></div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold text-slate-400 uppercase">Primer Número</span>
+                                <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-0.5 rounded-full" id="dec1-original-pill">345</span>
+                            </div>
+                            <div class="flex flex-col items-stretch gap-3">
+                                <div class="flex items-center justify-start gap-3">
+                                    <div class="text-2xl font-bold text-slate-800" id="dec1-original-text">345</div>
+                                    <div class="text-slate-400"><i class="fa-solid fa-arrow-down"></i></div>
+                                </div>
+                                <div id="dec1-place-values">
+                                    <!-- Populated dynamically via JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Number Decomposition -->
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-100 relative overflow-hidden">
+                            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-emerald-500"></div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold text-slate-400 uppercase">Segundo Número</span>
+                                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded-full" id="dec2-original-pill">127</span>
+                            </div>
+                            <div class="flex flex-col items-stretch gap-3">
+                                <div class="flex items-center justify-start gap-3">
+                                    <div class="text-2xl font-bold text-slate-800" id="dec2-original-text">127</div>
+                                    <div class="text-slate-400"><i class="fa-solid fa-arrow-down"></i></div>
+                                </div>
+                                <div id="dec2-place-values">
+                                    <!-- Populated dynamically via JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Guided Error / Help Banner -->
+                    <div id="decompose-feedback" class="hidden p-3.5 rounded-xl text-sm flex items-center gap-2"></div>
+
+                    <div class="flex gap-3">
+                        <button onclick="goToStage(0)" class="w-1/3 py-3.5 border border-slate-200 text-slate-500 hover:bg-slate-50 font-bold rounded-2xl transition duration-200">
+                            Atrás
+                        </button>
+                        <button onclick="validateDecomposition()" class="w-2/3 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md transition duration-200 flex items-center justify-center gap-2">
+                            <span>Verificar descomposición</span>
+                            <i class="fa-solid fa-check"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STAGE 2: Filling the Grid Boxes (Multiplicar) -->
+                <div id="stage-grid" class="hidden space-y-6">
+                    <div class="bg-indigo-50/50 p-4 rounded-2xl flex gap-3 items-start border border-indigo-100/50">
+                        <i class="fa-solid fa-brain text-indigo-400 text-xl"></i>
+                        <div>
+                            <h3 class="font-bold text-indigo-900 text-sm sm:text-base">Paso 2: Multiplica dentro de las cajas</h3>
+                            <p class="text-xs sm:text-sm text-indigo-700">Multiplica el número de arriba por el de la izquierda. Si necesitas ayuda, toca la caja vacía.</p>
+                        </div>
+                    </div>
+
+                    <!-- Grid Layout Container (Dynamic 2x2 or 2x1 based on inputs) -->
+                    <div class="flex justify-center my-6">
+                        <div id="grid-element" class="bg-slate-100 p-4 sm:p-6 rounded-3xl border border-slate-200 inline-block min-w-[280px]">
+                            <!-- Generated Dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Multiplication Helper & Hints -->
+                    <div id="grid-helper-panel" class="bg-amber-50 border border-amber-200 p-4 rounded-2xl flex gap-3 items-start">
+                        <span class="text-xl">💡</span>
+                        <div class="space-y-1">
+                            <h4 class="text-xs font-bold text-amber-800 uppercase tracking-wide" id="helper-title">Sugerencia de caja</h4>
+                            <p class="text-sm text-amber-950 font-medium" id="helper-text">Selecciona una de las casillas en la cuadrícula para comenzar a calcular.</p>
+                        </div>
+                    </div>
+
+                    <div id="grid-feedback" class="hidden p-3.5 rounded-xl text-sm flex items-center gap-2"></div>
+
+                    <div class="flex gap-3">
+                        <button onclick="goToStage(1)" class="w-1/3 py-3.5 border border-slate-200 text-slate-500 hover:bg-slate-50 font-bold rounded-2xl transition duration-200">
+                            Atrás
+                        </button>
+                        <button onclick="validateGrid()" class="w-2/3 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md transition duration-200 flex items-center justify-center gap-2">
+                            <span>Verificar productos</span>
+                            <i class="fa-solid fa-calculator"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STAGE 3: Adding the Products (Sumar) -->
+                <div id="stage-sum" class="hidden space-y-6">
+                    <div class="bg-indigo-50/50 p-4 rounded-2xl flex gap-3 items-start border border-indigo-100/50">
+                        <i class="fa-solid fa-wand-magic-sparkles text-indigo-400 text-xl"></i>
+                        <div>
+                            <h3 class="font-bold text-indigo-900 text-sm sm:text-base">Paso 3: Sumar los resultados</h3>
+                            <p class="text-xs sm:text-sm text-indigo-700">Suma todos los resultados de las cajas. Escribe un dígito por casilla, de derecha a izquierda.</p>
+                        </div>
+                    </div>
+
+                    <!-- Sum Alignment Layout -->
+                    <div class="flex flex-col md:flex-row gap-6 justify-center items-center my-4">
+                        
+                        <!-- Visual summary of numbers to add -->
+                        <div class="flex flex-wrap md:flex-col gap-2 justify-center" id="sum-sources-container">
+                            <!-- Populated with pills of calculated parts -->
+                        </div>
+
+                        <!-- Addition Column Grid -->
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 w-full overflow-x-auto overflow-y-hidden">
+                            <div id="sum-grid" class="inline-block">
+                                <!-- Entire addition grid built by JS: headers, digits, +, and input -->
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div id="sum-feedback" class="hidden p-3.5 rounded-xl text-sm flex items-center gap-2"></div>
+
+                    <div class="flex gap-3">
+                        <button onclick="goToStage(2)" class="w-1/3 py-3.5 border border-slate-200 text-slate-500 hover:bg-slate-50 font-bold rounded-2xl transition duration-200">
+                            Atrás
+                        </button>
+                        <button onclick="validateFinalSum()" class="w-2/3 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-md transition duration-200 flex items-center justify-center gap-2">
+                            <span>Verificar Resultado</span>
+                            <i class="fa-solid fa-circle-check"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STAGE 4: Celebration / Success Screen -->
+                <div id="stage-success" class="hidden space-y-6 text-center py-6">
+                    <div class="w-24 h-24 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-4xl shadow-inner scale-up">
+                        <i class="fa-solid fa-trophy text-emerald-500 text-4xl"></i>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h2 class="text-3xl font-bold title-font text-emerald-800">¡Lo lograste de forma fantástica!</h2>
+                        <p class="text-slate-500 max-w-md mx-auto">
+                            Has completado con éxito la multiplicación utilizando el método estructurado de las cajas.
+                        </p>
+                    </div>
+
+                    <!-- Final Equation Card -->
+                    <div class="inline-block bg-slate-50 border border-slate-100 rounded-2xl px-8 py-6 shadow-sm">
+                        <span class="text-slate-400 text-xs font-bold uppercase tracking-wider block mb-1">Operación terminada</span>
+                        <div class="text-3xl font-bold text-slate-800 flex items-center justify-center gap-3">
+                            <span id="final-eq-num1" class="text-indigo-600">35</span>
+                            <span>×</span>
+                            <span id="final-eq-num2" class="text-teal-600">24</span>
+                            <span>=</span>
+                            <span id="final-eq-result" class="text-emerald-600 underline decoration-wavy">840</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 max-w-sm mx-auto">
+                        <button onclick="resetApp()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md transition duration-200 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Practicar otra multiplicación</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Right Side: Pythagorean Interactive Table Helper -->
+        <aside class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2 text-indigo-900 font-bold">
+                    <i class="fa-solid fa-table-cells text-lg"></i>
+                    <h2 class="text-base sm:text-lg title-font">Mi Tabla Pitagórica</h2>
+                </div>
+                <button onclick="clearTableSelection()" class="text-xs text-indigo-600 hover:underline flex items-center gap-1">
+                    <i class="fa-solid fa-eraser"></i> Restablecer
+                </button>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-amber-800 text-xs space-y-1">
+                <div class="flex items-center gap-2">
+                    <span class="relative flex h-2 w-2 flex-shrink-0">
+                        <span class="inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                    </span>
+                    <span>¿Olvidaste una multiplicación? Usá la tabla de abajo.</span>
+                </div>
+                <div class="flex items-center gap-2 pl-4">
+                    <span class="text-amber-400">▶</span>
+                    <span>Seleccioná un número de la fila izquierda y otro de la fila superior.</span>
+                </div>
+            </div>
+
+            <!-- Pythagorean Table Structure -->
+            <div class="overflow-x-auto custom-scrollbar border border-slate-100 rounded-xl bg-slate-50 p-2">
+                <table class="w-full border-collapse text-center text-xs font-bold" id="pythagorean-table">
+                    <thead>
+                        <tr id="table-header-row">
+                            <!-- Filled dynamically via JS -->
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Filled dynamically via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Dynamic Interactive Multiplier Result / Visual feedback -->
+            <div id="table-visual-hint" class="bg-indigo-50/50 border border-indigo-100/50 p-2.5 rounded-xl flex items-center justify-center text-sm font-semibold text-indigo-950 h-10">
+                Elegí dos números en la tabla
+            </div>
+
+            <!-- Reset Multiplication Button -->
+            <button onclick="resetApp()" class="w-full py-2.5 border border-slate-200 hover:border-red-300 hover:bg-red-50 text-slate-500 hover:text-red-700 font-bold rounded-xl transition duration-200 flex items-center justify-center gap-2 text-sm">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Restablecer multiplicación</span>
+            </button>
+
+        </aside>
+
+        <!-- Floating Table Button (visible only in Focused Mode) -->
+        <button id="floating-table-btn" onclick="showTableModal()" class="hidden fixed bottom-6 right-6 z-50 w-14 h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full shadow-lg flex items-center justify-center transition-all duration-200 hover:scale-110" title="Ver tabla pitagórica">
+            <i class="fa-solid fa-table-cells text-xl"></i>
+        </button>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 mt-6">
+        <p>Acompañamiento matemático educativo adaptado para neurodiversidad. Diseñado con amor.</p>
+    </footer>
+
+    <script>
+        /* === PLACE VALUE CONSTANTS === */
+        const PV_SHORT = ['U', 'D', 'C', 'UM', 'DM', 'CM', 'M', 'DM', 'MM'];
+        const PV_NAMES = ['Unidades', 'Decenas', 'Centenas', 'Unidades de Millar', 'Decenas de Millar', 'Centenas de Millar', 'Millones', 'Decenas de Mill\u00f3n', 'Centenas de Mill\u00f3n'];
+        const PV_COLORS = [
+            { text: '#be123c', border: '#f43f5e', light: '#ffe4e6' },
+            { text: '#1d4ed8', border: '#3b82f6', light: '#dbeafe' },
+            { text: '#7e22ce', border: '#a855f7', light: '#f3e8ff' },
+            { text: '#047857', border: '#10b981', light: '#d1fae5' },
+            { text: '#b45309', border: '#f59e0b', light: '#fef3c7' },
+            { text: '#4338ca', border: '#6366f1', light: '#eef2ff' },
+            { text: '#0f766e', border: '#14b8a6', light: '#ccfbf1' },
+            { text: '#9d174d', border: '#ec4899', light: '#fce7f3' },
+            { text: '#4d7c0f', border: '#84cc16', light: '#ecfccb' },
+        ];
+
+        /* === APP STATE === */
+        let state = {
+            num1: 345,
+            num2: 127,
+            stage: 0,
+            decomp1: [],
+            decomp2: [],
+            cellValues: {},
+            cellMeta: {},
+            selectedCell: null,
+            focusedMode: false
+        };
+
+        /* === HELPERS === */
+        function getPlaceValues(num) {
+            const str = num.toString();
+            const digits = str.split('').map(Number);
+            const result = [];
+            for (let i = 0; i < digits.length; i++) {
+                const pos = digits.length - 1 - i;
+                const pv = Math.pow(10, pos);
+                result.push({
+                    digit: digits[i],
+                    placeValue: pv,
+                    fullValue: digits[i] * pv,
+                    name: PV_NAMES[pos] || ('10^' + pos),
+                    short: PV_SHORT[pos] || ('E' + pos),
+                    color: PV_COLORS[pos] || { text: '#64748b', border: '#94a3b8', light: '#f1f5f9' },
+                    idx: i
+                });
+            }
+            return result;
+        }
+
+        function countTrailingZeros(n) {
+            if (n === 0) return 0;
+            let count = 0;
+            while (n % 10 === 0) { count++; n /= 10; }
+            return count;
+        }
+
+        /* ON LOAD */
+        window.onload = function () {
+            generatePythagoreanTable();
+            // Inputs usan placeholder como referencia — sin value por defecto
+        };
+
+        // Hide tooltip on scroll or click outside
+        document.addEventListener('scroll', function() { hidePosTooltip(); }, true);
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('#pos-tooltip') && !e.target.closest('.pos-clickable')) {
+                hidePosTooltip();
+            }
+            // Remove digit position badges and reset highlight
+            var badge = document.querySelector('.digit-pos-badge');
+            if (badge) {
+                badge.remove();
+                document.querySelectorAll('#dec1-original-text span, #dec2-original-text span').forEach(function(s) {
+                    s.style.backgroundColor = 'transparent';
+                    s.style.transform = 'scale(1)';
+                    s.style.boxShadow = 'none';
+                });
+            }
+        });
+
+        /* =============================================
+           PYTHAGOREAN TABLE (unchanged from original)
+           ============================================= */
+        function generatePythagoreanTable() {
+            const headerRow = document.getElementById('table-header-row');
+            const tableBody = document.getElementById('table-body');
+            headerRow.innerHTML = '';
+            tableBody.innerHTML = '';
+            const corner = document.createElement('th');
+            corner.className = 'p-1.5 bg-indigo-100 text-indigo-800 border border-slate-200 text-[10px] w-8 h-8 rounded';
+            corner.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            headerRow.appendChild(corner);
+            for (let c = 1; c <= 10; c++) {
+                const th = document.createElement('th');
+                th.id = 'col-hdr-' + c;
+                th.className = 'p-1.5 bg-indigo-50 text-indigo-700 border border-slate-200 w-8 h-8 cursor-pointer transition-colors duration-150';
+                th.innerText = c;
+                th.onclick = function () { selectHeaderCol(c); };
+                headerRow.appendChild(th);
+            }
+            for (let r = 1; r <= 10; r++) {
+                const tr = document.createElement('tr');
+                const thRow = document.createElement('th');
+                thRow.id = 'row-hdr-' + r;
+                thRow.className = 'p-1.5 bg-indigo-50 text-indigo-700 border border-slate-200 w-8 h-8 cursor-pointer transition-colors duration-150 text-left pl-2.5';
+                thRow.innerText = r;
+                thRow.onclick = function () { selectHeaderRow(r); };
+                tr.appendChild(thRow);
+                for (let c = 1; c <= 10; c++) {
+                    const td = document.createElement('td');
+                    td.id = 'cell-' + r + '-' + c;
+                    td.className = 'p-1.5 bg-white hover:bg-amber-100 border border-slate-100 cursor-pointer text-slate-700 transition-colors duration-150 font-mono w-8 h-8';
+                    td.innerText = r * c;
+                    td.onclick = function () { selectTableCell(r, c); };
+                    tr.appendChild(td);
+                }
+                tableBody.appendChild(tr);
+            }
+        }
+
+        let selectedRow = null;
+        let selectedCol = null;
+
+        function selectHeaderRow(r) {
+            selectedRow = (selectedRow === r) ? null : r;
+            updateTableHighlight();
+        }
+        function selectHeaderCol(c) {
+            selectedCol = (selectedCol === c) ? null : c;
+            updateTableHighlight();
+        }
+        function selectTableCell(r, c) {
+            if (selectedRow === r && selectedCol === c) { selectedRow = null; selectedCol = null; }
+            else { selectedRow = r; selectedCol = c; }
+            updateTableHighlight();
+        }
+        function clearTableSelection() {
+            selectedRow = null;
+            selectedCol = null;
+            updateTableHighlight();
+        }
+        function updateTableHighlight() {
+            for (let r = 1; r <= 10; r++) {
+                document.getElementById('row-hdr-' + r).classList.remove('bg-indigo-600', 'text-white', 'bg-indigo-200');
+                if (selectedRow === r) document.getElementById('row-hdr-' + r).classList.add('bg-indigo-600', 'text-white');
+                for (let c = 1; c <= 10; c++) {
+                    document.getElementById('cell-' + r + '-' + c).classList.remove('bg-amber-100', 'bg-indigo-100', 'text-indigo-900', 'ring-2', 'ring-indigo-500', 'z-10');
+                }
+            }
+            for (let c = 1; c <= 10; c++) {
+                document.getElementById('col-hdr-' + c).classList.remove('bg-indigo-600', 'text-white', 'bg-indigo-200');
+                if (selectedCol === c) document.getElementById('col-hdr-' + c).classList.add('bg-indigo-600', 'text-white');
+            }
+            const hint = document.getElementById('table-visual-hint');
+            if (selectedRow && selectedCol) {
+                hint.innerHTML = '<span class="text-indigo-600 font-extrabold text-lg">' + selectedRow + '</span> <span class="mx-1.5 text-slate-400">\u00d7</span> <span class="text-indigo-600 font-extrabold text-lg">' + selectedCol + '</span> <span class="mx-1.5 text-slate-400">=</span> <span class="text-emerald-600 font-extrabold text-xl underline">' + (selectedRow * selectedCol) + '</span>';
+                for (let c = 1; c <= 10; c++) document.getElementById('cell-' + selectedRow + '-' + c).classList.add('bg-indigo-50');
+                for (let r = 1; r <= 10; r++) document.getElementById('cell-' + r + '-' + selectedCol).classList.add('bg-indigo-50');
+                document.getElementById('cell-' + selectedRow + '-' + selectedCol).classList.remove('bg-indigo-50');
+                document.getElementById('cell-' + selectedRow + '-' + selectedCol).classList.add('bg-amber-100', 'text-indigo-950', 'ring-2', 'ring-indigo-500', 'z-10');
+            } else if (selectedRow) {
+                hint.innerHTML = 'Fila del <span class="text-indigo-700 font-bold">' + selectedRow + '</span> seleccionada';
+                for (let c = 1; c <= 10; c++) document.getElementById('cell-' + selectedRow + '-' + c).classList.add('bg-indigo-50');
+            } else if (selectedCol) {
+                hint.innerHTML = 'Columna del <span class="text-indigo-700 font-bold">' + selectedCol + '</span> seleccionada';
+                for (let r = 1; r <= 10; r++) document.getElementById('cell-' + r + '-' + selectedCol).classList.add('bg-indigo-50');
+            } else {
+                hint.innerHTML = 'Elegí dos números en la tabla';
+            }
+        }
+
+        /* =============================================
+           STAGE NAVIGATION
+           ============================================= */
+        function goToStage(targetStage) {
+            state.stage = targetStage;
+            document.getElementById('stage-setup').classList.add('hidden');
+            document.getElementById('stage-decompose').classList.add('hidden');
+            document.getElementById('stage-grid').classList.add('hidden');
+            document.getElementById('stage-sum').classList.add('hidden');
+            document.getElementById('stage-success').classList.add('hidden');
+            var stageIds = ['stage-setup', 'stage-decompose', 'stage-grid', 'stage-sum', 'stage-success'];
+            document.getElementById(stageIds[targetStage]).classList.remove('hidden');
+            for (var s = 0; s <= 3; s++) {
+                var dot = document.getElementById('dot-' + s);
+                if (dot) {
+                    if (s < targetStage) dot.className = 'w-3 h-3 rounded-full bg-emerald-500';
+                    else if (s === targetStage) dot.className = 'w-3 h-3 rounded-full bg-indigo-600';
+                    else dot.className = 'w-3 h-3 rounded-full bg-slate-200';
+                }
+            }
+            // Update label colors
+            for (var s = 0; s <= 3; s++) {
+                var label = document.getElementById('label-' + s);
+                if (label) {
+                    if (s < targetStage) label.className = 'text-[9px] font-semibold text-emerald-600';
+                    else if (s === targetStage) label.className = 'text-[9px] font-semibold text-indigo-600';
+                    else label.className = 'text-[9px] font-semibold text-slate-400';
+                }
+            }
+
+            document.getElementById('workspace-content').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function presetMultiplication(n1, n2) {
+            state.num1 = n1;
+            state.num2 = n2;
+            document.getElementById('custom-num1').value = n1;
+            document.getElementById('custom-num2').value = n2;
+            document.getElementById('setup-warning').classList.add('hidden');
+            startMultiplication();
+        }
+
+        /* =============================================
+            STAGE 0 -> 1: SETUP -> DECOMPOSE
+            ============================================= */
+
+        /* =============================================
+           RENDER CLICKABLE ORIGINAL NUMBER DIGITS
+           ============================================= */
+        function renderClickableNumber(containerId, num, decompArray) {
+            var container = document.getElementById(containerId);
+            container.innerHTML = '';
+            var str = num.toString();
+
+            for (var i = 0; i < str.length; i++) {
+                var digitChar = str[i];
+                var pv = decompArray[i];
+                if (!pv) continue;
+
+                var span = document.createElement('span');
+                span.className = 'inline-block cursor-pointer select-none transition-all duration-150 rounded-lg px-1 -mx-0.5';
+                span.style.color = pv.color.text;
+                span.style.backgroundColor = 'transparent';
+                span.innerText = digitChar;
+
+                (function(pvData) {
+                    span.onclick = function(e) {
+                        e.stopPropagation();
+                        // Remove any existing position badge
+                        var old = document.querySelector('.digit-pos-badge');
+                        if (old) old.remove();
+
+                        var rect = this.getBoundingClientRect();
+                        var badge = document.createElement('span');
+                        badge.className = 'digit-pos-badge fixed z-50 text-xs font-bold px-2 py-0.5 rounded-full pointer-events-none';
+                        badge.style.color = '#fff';
+                        badge.style.backgroundColor = pvData.color.text;
+                        badge.style.left = (rect.left + rect.width / 2 - 30) + 'px';
+                        badge.style.top = (rect.top - 24) + 'px';
+                        badge.innerText = pvData.name;
+                        document.body.appendChild(badge);
+
+                        // Highlight the digit
+                        this.style.backgroundColor = pvData.color.light;
+                        this.style.transform = 'scale(1.2)';
+                        this.style.boxShadow = '0 0 0 3px ' + pvData.color.border;
+                    };
+                })(pv);
+
+                container.appendChild(span);
+            }
+        }
+
+        function startMultiplication() {
+            var n1 = parseInt(document.getElementById('custom-num1').value);
+            var n2 = parseInt(document.getElementById('custom-num2').value);
+            var warningEl = document.getElementById('setup-warning');
+            var warningText = document.getElementById('setup-warning-text');
+
+            if (isNaN(n1) || isNaN(n2) || n1 < 1 || n2 < 1) {
+                warningText.innerText = 'Por favor introduce n\u00fameros v\u00e1lidos mayores a cero.';
+                warningEl.classList.remove('hidden');
+                return;
+            }
+            warningEl.classList.add('hidden');
+            state.num1 = n1;
+            state.num2 = n2;
+            state.decomp1 = [];
+            state.decomp2 = [];
+            state.cellValues = {};
+            state.selectedCell = null;
+
+            // Build dynamic decomposition UI
+            var pv1 = getPlaceValues(n1);
+            var pv2 = getPlaceValues(n2);
+            state.decomp1 = pv1;
+            state.decomp2 = pv2;
+
+            // Update pills and clickable number display
+            document.getElementById('dec1-original-pill').innerText = n1;
+            renderClickableNumber('dec1-original-text', n1, pv1);
+            document.getElementById('dec2-original-pill').innerText = n2;
+            renderClickableNumber('dec2-original-text', n2, pv2);
+            renderDecompositionUI(pv1, 'dec1-place-values', 'd1');
+            renderDecompositionUI(pv2, 'dec2-place-values', 'd2');
+
+            // Clear feedback
+            document.getElementById('decompose-feedback').classList.add('hidden');
+            goToStage(1);
+        }
+
+        function renderDecompositionUI(placeValues, containerId, prefix) {
+            var container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            // Create table
+            var table = document.createElement('table');
+            table.className = 'w-full border-collapse text-sm';
+
+            // Header row
+            var thead = document.createElement('thead');
+            var headerRow = document.createElement('tr');
+
+            var th1 = document.createElement('th');
+            th1.className = 'text-left p-2 border border-slate-300 bg-slate-50 font-bold text-slate-600 text-xs uppercase';
+            th1.innerText = 'Posici\u00f3n';
+            headerRow.appendChild(th1);
+
+            var th2 = document.createElement('th');
+            th2.className = 'text-center p-2 border border-slate-300 bg-slate-50 font-bold text-slate-600 text-xs uppercase';
+            th2.innerText = 'D\u00edgito';
+            headerRow.appendChild(th2);
+
+            var th3 = document.createElement('th');
+            th3.className = 'text-center p-2 border border-slate-300 bg-slate-50 font-bold text-slate-600 text-xs uppercase';
+            th3.innerText = '\u00d7';
+            headerRow.appendChild(th3);
+
+            var th4 = document.createElement('th');
+            th4.className = 'text-right p-2 border border-slate-300 bg-slate-50 font-bold text-slate-600 text-xs uppercase';
+            th4.innerText = 'Valor';
+            headerRow.appendChild(th4);
+
+            thead.appendChild(headerRow);
+            table.appendChild(thead);
+
+            // Body rows
+            var tbody = document.createElement('tbody');
+
+            placeValues.forEach(function (pv, idx) {
+                var tr = document.createElement('tr');
+
+                // Position name cell (clickable)
+                var tdPos = document.createElement('td');
+                tdPos.className = 'p-2 border border-slate-300 font-bold text-sm cursor-pointer select-none pos-clickable';
+                tdPos.style.color = pv.color.text;
+                tdPos.style.backgroundColor = pv.color.light;
+                tdPos.innerText = pv.name;
+                tdPos.title = 'Toc\u00e1 para ver m\u00e1s informaci\u00f3n';
+                tdPos.onclick = function(e) {
+                    var rect = this.getBoundingClientRect();
+                    var expl = 'Las ' + pv.name.toLowerCase() + ' est\u00e1n en la ' + (pv.idx + 1) + '\u00aa posici\u00f3n desde la derecha. ' + pv.digit + ' \u00d7 ' + pv.placeValue + ' = ' + pv.fullValue + '.';
+                    showPosTooltip(this, pv, rect.right + 12, rect.top - 10, expl);
+                };
+                tr.appendChild(tdPos);
+
+                // Digit input cell
+                var tdDigit = document.createElement('td');
+                tdDigit.className = 'p-2 border border-slate-300 text-center';
+                var input = document.createElement('input');
+                input.type = 'number';
+                input.id = 'input-' + prefix + '-' + idx;
+                input.min = '0';
+                input.max = '9';
+                input.placeholder = '_';
+                input.className = 'w-16 text-center text-lg font-bold py-1.5 bg-white border-2 rounded-lg focus:outline-none placeholder:text-slate-300 font-mono';
+                input.style.borderColor = pv.color.border;
+                input.style.color = pv.color.text;
+                input.addEventListener('input', function () {
+                    // Keep only one digit
+                    if (this.value.length > 1) this.value = this.value.slice(-1);
+                    // Update the value display
+                    updateDecomposeValue(prefix, idx, pv);
+                });
+                tdDigit.appendChild(input);
+                tr.appendChild(tdDigit);
+
+                // Factor cell (\u00d7 N - clickable)
+                var tdFactor = document.createElement('td');
+                tdFactor.className = 'p-2 border border-slate-300 text-center font-mono font-bold text-slate-500 cursor-pointer select-none pos-clickable';
+                tdFactor.id = 'factor-' + prefix + '-' + idx;
+                tdFactor.innerText = '\u00d7 ' + pv.placeValue;
+                tdFactor.title = 'Toc\u00e1 para ver por qu\u00e9 se multiplica por ' + pv.placeValue;
+                tdFactor.onclick = function(e) {
+                    var rect = this.getBoundingClientRect();
+                    var posIdx = pv.idx;
+                    var expl;
+                    if (posIdx === 0) {
+                        expl = 'Las unidades se multiplican por 1 porque son el valor base. ' + pv.digit + ' \u00d7 ' + pv.placeValue + ' = ' + pv.fullValue + '.';
+                    } else {
+                        expl = 'Cada posici\u00f3n a la izquierda multiplica por 10. Por eso las ' + pv.name.toLowerCase() + ' son \u00d7 ' + pv.placeValue + '. ' + pv.digit + ' \u00d7 ' + pv.placeValue + ' = ' + pv.fullValue + '.';
+                    }
+                    showPosTooltip(this, pv, rect.right + 12, rect.top - 10, expl);
+                };
+                tr.appendChild(tdFactor);
+
+                // Value cell (auto-calculated - clickable)
+                var tdValue = document.createElement('td');
+                tdValue.className = 'p-2 border border-slate-300 text-right font-mono font-bold text-lg cursor-pointer select-none pos-clickable';
+                tdValue.id = 'value-' + prefix + '-' + idx;
+                tdValue.style.color = pv.color.text;
+                tdValue.innerText = '0';
+                tdValue.title = 'Toc\u00e1 para ver qu\u00e9 posici\u00f3n representa';
+                tdValue.onclick = function(e) {
+                    var rect = this.getBoundingClientRect();
+                    var digit = parseInt(document.getElementById('input-' + prefix + '-' + idx).value);
+                    var currentVal = isNaN(digit) ? 0 : digit * pv.placeValue;
+                    var expl = 'Este n\u00famero representa ' + (isNaN(digit) || digit === 0 ? 'a\u00fan no has escrito el d\u00edgito' : digit + ' ' + pv.name.toLowerCase() + ' = ' + currentVal) + '.';
+                    showPosTooltip(this, pv, rect.left + rect.width/2 - 100, rect.bottom + 12, expl);
+                };
+                tr.appendChild(tdValue);
+
+                tbody.appendChild(tr);
+            });
+
+            // Total row
+            var totalTr = document.createElement('tr');
+            var totalTd1 = document.createElement('td');
+            totalTd1.className = 'p-2 border border-slate-300 font-bold text-slate-500 text-xs uppercase';
+            totalTd1.innerText = 'Total';
+            totalTr.appendChild(totalTd1);
+
+            var totalTd2 = document.createElement('td');
+            totalTd2.className = 'p-2 border border-slate-300';
+            totalTr.appendChild(totalTd2);
+
+            var totalTd3 = document.createElement('td');
+            totalTd3.className = 'p-2 border border-slate-300 text-center font-bold text-indigo-600';
+            totalTd3.innerText = '=';
+            totalTr.appendChild(totalTd3);
+
+            var totalTd4 = document.createElement('td');
+            totalTd4.className = 'p-2 border border-slate-300 text-right font-mono font-bold text-xl text-indigo-700';
+            totalTd4.id = 'total-' + prefix;
+            var originalNum = placeValues.reduce(function (acc, pv) { return acc + pv.fullValue; }, 0);
+            totalTd4.innerText = originalNum;
+            totalTr.appendChild(totalTd4);
+
+            tbody.appendChild(totalTr);
+            table.appendChild(tbody);
+
+            container.appendChild(table);
+        }
+
+        function updateDecomposeValue(prefix, idx, pv) {
+            var input = document.getElementById('input-' + prefix + '-' + idx);
+            var valueDisplay = document.getElementById('value-' + prefix + '-' + idx);
+            if (!input || !valueDisplay) return;
+
+            var digit = parseInt(input.value);
+            if (!isNaN(digit) && digit >= 0 && digit <= 9) {
+                var calculated = digit * pv.placeValue;
+                valueDisplay.innerText = calculated;
+
+                // Visual feedback: green when correct digit, red when wrong
+                var expectedDigit = pv.digit;
+                if (digit === expectedDigit) {
+                    input.style.backgroundColor = '#a7f3d0';
+                    input.style.borderColor = '#059669';
+                } else if (digit > 0) {
+                    input.style.backgroundColor = '#fecaca';
+                    input.style.borderColor = '#ef4444';
+                } else {
+                    input.style.backgroundColor = '';
+                    input.style.borderColor = pv.color.border;
+                }
+            } else {
+                valueDisplay.innerText = '0';
+                input.style.backgroundColor = '';
+                input.style.borderColor = pv.color.border;
+            }
+
+            // Update total for this number
+            updateDecomposeTotal(prefix);
+        }
+
+        function updateDecomposeTotal(prefix) {
+            var totalDisplay = document.getElementById('total-' + prefix);
+            if (!totalDisplay) return;
+
+            var prefix_ = prefix;
+            var sum = 0;
+            document.querySelectorAll('[id^="value-' + prefix_ + '-"]').forEach(function (el) {
+                var val = parseInt(el.innerText);
+                if (!isNaN(val)) sum += val;
+            });
+
+            totalDisplay.innerText = sum;
+        }
+
+        /* =============================================
+           STAGE 1 LOGIC: DECOMPOSITION VALIDATION
+           ============================================= */
+        function validateDecomposition() {
+            var pv1 = state.decomp1;
+            var pv2 = state.decomp2;
+            var allCorrect = true;
+            var errors = [];
+
+            function checkNumber(pvArr, prefix, num) {
+                var correct = true;
+                pvArr.forEach(function (pvItem, idx) {
+                    var input = document.getElementById('input-' + prefix + '-' + idx);
+                    var val = parseInt(input.value);
+                    if (isNaN(val)) val = -1;
+
+                    var expected = pvItem.digit;
+
+                    if (val === expected) {
+                        input.style.backgroundColor = '#a7f3d0';
+                        input.style.borderColor = '#059669';
+                        input.style.color = '#065f46';
+                    } else {
+                        correct = false;
+                        if (val > 0) {
+                            input.style.backgroundColor = '#fecaca';
+                            input.style.borderColor = '#ef4444';
+                            input.style.color = '#991b1b';
+                        }
+                        errors.push({ pv: pvItem, input: input, userVal: val });
+                    }
+                });
+                return correct;
+            }
+
+            var d1Correct = checkNumber(pv1, 'd1', state.num1);
+            var d2Correct = checkNumber(pv2, 'd2', state.num2);
+            allCorrect = d1Correct && d2Correct;
+
+            var feedback = document.getElementById('decompose-feedback');
+            feedback.classList.remove('hidden');
+
+            if (allCorrect) {
+                feedback.className = 'p-3.5 rounded-xl text-sm flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200';
+                feedback.innerHTML = '<i class="fa-solid fa-circle-check text-lg"></i> <div><strong>\u00a1Excelente!</strong> Los d\u00edgitos est\u00e1n en su lugar correcto. As\u00ed se arma la tabla en tu cuaderno.</div>';
+                setTimeout(function () {
+                    setupMultiplicationGrid();
+                    goToStage(2);
+                }, 1800);
+            } else {
+                feedback.className = 'p-3.5 rounded-xl text-sm flex items-center gap-2 bg-amber-50 text-amber-800 border border-amber-200';
+                var explanation = '';
+                if (!d1Correct) {
+                    explanation += 'Revis\u00e1 el primer n\u00famero (' + state.num1 + '): ';
+                    pv1.forEach(function (pvItem, idx) {
+                        var input = document.getElementById('input-d1-' + idx);
+                        var val = parseInt(input.value);
+                        if (val !== pvItem.digit || isNaN(val)) {
+                            explanation += 'en ' + pvItem.name + ' va el d\u00edgito <strong>' + pvItem.digit + '</strong> (porque ' + pvItem.digit + ' \u00d7 ' + pvItem.placeValue + ' = ' + pvItem.fullValue + '). ';
+                        }
+                    });
+                }
+                if (!d2Correct) {
+                    explanation += 'Revis\u00e1 el segundo n\u00famero (' + state.num2 + '): ';
+                    pv2.forEach(function (pvItem, idx) {
+                        var input = document.getElementById('input-d2-' + idx);
+                        var val = parseInt(input.value);
+                        if (val !== pvItem.digit || isNaN(val)) {
+                            explanation += 'en ' + pvItem.name + ' va el d\u00edgito <strong>' + pvItem.digit + '</strong> (porque ' + pvItem.digit + ' \u00d7 ' + pvItem.placeValue + ' = ' + pvItem.fullValue + '). ';
+                        }
+                    });
+                }
+                feedback.innerHTML = '<i class="fa-solid fa-circle-exclamation text-lg"></i> <div><strong>Casi.</strong> ' + explanation + '</div>';
+            }
+        }
+
+        /* =============================================
+           POSITION TOOLTIP HELPERS
+           ============================================= */
+        function showPosTooltip(element, pvData, x, y, explanation) {
+            var tooltip = document.getElementById('pos-tooltip');
+
+            // Determine digit from the value
+            if (pvData.digit !== undefined) {
+                var digit = pvData.digit;
+                var factor = pvData.placeValue;
+                var val = pvData.fullValue;
+            } else {
+                var val = pvData.val;
+                var temp = val;
+                var zeros = 0;
+                while (temp % 10 === 0 && temp > 0) {
+                    zeros++;
+                    temp /= 10;
+                }
+                var digit = temp;
+                var factor = Math.pow(10, zeros);
+            }
+
+            document.getElementById('pos-tooltip-name').innerText = pvData.label || pvData.name;
+            document.getElementById('pos-tooltip-digit').innerText = digit;
+            document.getElementById('pos-tooltip-factor').innerText = '\u00d7 ' + factor;
+            document.getElementById('pos-tooltip-value').innerText = val;
+
+            // Set explanation
+            var explEl = document.getElementById('pos-tooltip-explanation');
+            if (explanation) {
+                explEl.innerText = explanation;
+                explEl.parentElement.style.display = 'block';
+            } else {
+                explEl.parentElement.style.display = 'none';
+            }
+
+            // Apply the position color
+            var color = pvData.color || {};
+            if (color.text) {
+                document.getElementById('pos-tooltip-name').style.color = color.text;
+            }
+
+            tooltip.style.left = x + 'px';
+            tooltip.style.top = y + 'px';
+            tooltip.classList.remove('hidden');
+            tooltip.style.opacity = '1';
+        }
+
+        function hidePosTooltip() {
+            var tooltip = document.getElementById('pos-tooltip');
+            tooltip.classList.add('hidden');
+            // Reset highlighted digits in clickable number displays
+            document.querySelectorAll('#dec1-original-text .pos-clickable, #dec2-original-text .pos-clickable').forEach(function(el) {
+                el.style.backgroundColor = 'transparent';
+                el.style.transform = 'scale(1)';
+            });
+        }
+
+        /* =============================================
+           STAGE 2: GRID / BOX FILLING
+           ============================================= */
+        function setupMultiplicationGrid() {
+            var container = document.getElementById('grid-element');
+            container.innerHTML = '';
+
+            var cols = state.decomp1.map(function (pv) {
+                return { val: pv.fullValue, label: pv.name, color: pv.color, short: pv.short };
+            });
+            var rows = state.decomp2.map(function (pv) {
+                return { val: pv.fullValue, label: pv.name, color: pv.color, short: pv.short };
+            });
+
+            state.cellMeta = { cols: cols, rows: rows };
+
+            var tbl = document.createElement('table');
+            tbl.className = 'w-full border-collapse';
+
+            // Header row
+            var thr = document.createElement('tr');
+            var thCorner = document.createElement('th');
+            thCorner.className = 'p-2 text-indigo-700 font-extrabold text-2xl border-b-2 border-r-2 border-slate-300 w-20 h-16 text-center';
+            thCorner.innerHTML = '\u00d7';
+            thr.appendChild(thCorner);
+
+            cols.forEach(function (col) {
+                var th = document.createElement('th');
+                th.className = 'p-2 font-bold text-lg sm:text-xl border-b-2 border-slate-300 w-28 text-center';
+                th.style.color = col.color.text;
+                th.innerHTML = col.val + '<br><span class="text-[10px] uppercase font-semibold text-slate-400">' + col.short + '</span>';
+                thr.appendChild(th);
+            });
+            tbl.appendChild(thr);
+
+            // Data rows
+            rows.forEach(function (row, rIdx) {
+                var tr = document.createElement('tr');
+                var thRow = document.createElement('th');
+                thRow.className = 'p-2 font-bold text-lg sm:text-xl border-r-2 border-slate-300 h-24 text-right pr-4';
+                thRow.style.color = row.color.text;
+                thRow.innerHTML = row.val + '<br><span class="text-[10px] uppercase font-semibold text-slate-400">' + row.short + '</span>';
+                tr.appendChild(thRow);
+
+                cols.forEach(function (col, cIdx) {
+                    var td = document.createElement('td');
+                    td.className = 'p-3 border border-slate-300 bg-white hover:bg-slate-50 transition-colors duration-150 relative w-28 h-24';
+                    var cellKey = rIdx + '-' + cIdx;
+                    td.onclick = function () { selectGridCell(rIdx, cIdx); };
+                    var correctCellVal = row.val * col.val;
+                    td.innerHTML =
+                        '<div class="text-[9px] text-slate-400 absolute top-1 left-2 font-semibold">' + row.val + ' \u00d7 ' + col.val + '</div>' +
+                        '<input type="number" id="grid-input-' + cellKey + '" ' +
+                        'onfocus="selectGridCell(' + rIdx + ', ' + cIdx + ')" ' +
+                        'oninput="validateGridCell(\'' + cellKey + '\', ' + correctCellVal + ')" ' +
+                        'placeholder="\u00bfResultado?" ' +
+                        'class="w-full text-center text-lg sm:text-xl font-bold py-1 px-1 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:bg-amber-50 focus:border-amber-400 text-indigo-900 placeholder:text-slate-300 placeholder:text-xs font-mono h-11 mt-3">';
+                    tr.appendChild(td);
+                });
+                tbl.appendChild(tr);
+            });
+
+            container.appendChild(tbl);
+            selectGridCell(0, 0);
+            document.getElementById('grid-feedback').classList.add('hidden');
+        }
+
+        function selectGridCell(rIdx, colIdx) {
+            state.selectedCell = { r: rIdx, c: colIdx };
+            var activeRow = state.cellMeta.rows[rIdx];
+            var activeCol = state.cellMeta.cols[colIdx];
+
+            document.getElementById('helper-title').innerText = 'Caja seleccionada: ' + activeRow.val + ' \u00d7 ' + activeCol.val;
+
+            var zerosA = countTrailingZeros(activeRow.val);
+            var zerosB = countTrailingZeros(activeCol.val);
+            var baseA = activeRow.val / Math.pow(10, zerosA);
+            var baseB = activeCol.val / Math.pow(10, zerosB);
+            var totalZeros = zerosA + zerosB;
+
+            var tip = '';
+            if (totalZeros > 0) {
+                tip = 'Multiplica los d\u00edgitos base: <strong>' + baseA + ' \u00d7 ' + baseB + ' = ' + (baseA * baseB) + '</strong>. Luego a\u00f1ade ' + totalZeros + ' cero' + (totalZeros > 1 ? 's' : '') + ' al final: <strong>' + (baseA * baseB) + '0'.repeat(totalZeros) + '</strong>.';
+            } else {
+                tip = 'Multiplica directamente: <strong>' + activeRow.val + ' \u00d7 ' + activeCol.val + '</strong>. Si tienes dudas, consulta la <strong>Tabla Pitag\u00f3rica</strong> de la derecha.';
+            }
+            document.getElementById('helper-text').innerHTML = tip;
+        }
+
+        /* Real-time validation for grid cells */
+        function validateGridCell(cellKey, correctVal) {
+            var input = document.getElementById('grid-input-' + cellKey);
+            if (!input) return;
+            var userVal = parseInt(input.value);
+            if (isNaN(userVal)) {
+                input.className = 'w-full text-center text-lg sm:text-xl font-bold py-1 px-1 bg-slate-50 border border-slate-200 rounded-lg outline-none font-mono h-11 mt-3';
+            } else if (userVal === correctVal) {
+                input.className = 'w-full text-center text-lg sm:text-xl font-bold py-1 px-1 bg-emerald-200 border-2 border-emerald-500 text-emerald-800 rounded-lg outline-none font-mono h-11 mt-3';
+            } else {
+                input.className = 'w-full text-center text-lg sm:text-xl font-bold py-1 px-1 bg-red-200 border-2 border-red-400 text-red-800 rounded-lg outline-none font-mono h-11 mt-3';
+            }
+        }
+
+        function validateGrid() {
+            var cols = state.cellMeta.cols;
+            var rows = state.cellMeta.rows;
+            var allCorrect = true;
+
+            rows.forEach(function (row, rIdx) {
+                cols.forEach(function (col, cIdx) {
+                    var cellKey = rIdx + '-' + cIdx;
+                    var inputEl = document.getElementById('grid-input-' + cellKey);
+                    var userVal = parseInt(inputEl.value);
+                    var correctVal = row.val * col.val;
+
+                    if (userVal === correctVal) {
+                        inputEl.className = 'w-full text-center text-lg sm:text-xl font-bold py-1 px-1 bg-emerald-200 border-2 border-emerald-500 text-emerald-800 rounded-lg outline-none font-mono h-11 mt-3';
+                    } else {
+                        inputEl.className = 'w-full text-center text-lg sm:text-xl font-bold py-1 px-1 bg-red-200 border-2 border-red-400 text-red-800 rounded-lg outline-none font-mono h-11 mt-3';
+                        allCorrect = false;
+                    }
+                });
+            });
+
+            var feedback = document.getElementById('grid-feedback');
+            feedback.classList.remove('hidden');
+            if (allCorrect) {
+                feedback.className = 'p-3.5 rounded-xl text-sm flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200';
+                feedback.innerHTML = '<i class="fa-solid fa-circle-check text-lg"></i> <div><strong>\u00a1Maravilloso!</strong> Has rellenado todas las cajas correctamente. Ahora sumemos estos resultados parciales.</div>';
+                setTimeout(function () { setupAdditionStage(); goToStage(3); }, 1500);
+            } else {
+                feedback.className = 'p-3.5 rounded-xl text-sm flex items-center gap-2 bg-amber-50 text-amber-800 border border-amber-200';
+                feedback.innerHTML = '<i class="fa-solid fa-circle-exclamation text-lg"></i> <div><strong>Hay cajas con valores incorrectos.</strong> Revisa las casillas en rojo. \u00a1Puedes consultar la Tabla Pitag\u00f3rica de la derecha para resolverlas!</div>';
+            }
+        }
+
+        /* =============================================
+           STAGE 3: ADDITION — table grid with subtle lines
+           ============================================= */
+        function setupAdditionStage() {
+            var cols = state.cellMeta.cols;
+            var rows = state.cellMeta.rows;
+            var numbersToAdd = [];
+
+            rows.forEach(function (row) {
+                cols.forEach(function (col) {
+                    numbersToAdd.push(row.val * col.val);
+                });
+            });
+
+            numbersToAdd.sort(function (a, b) { return b - a; });
+
+            // Fill pills
+            var pillsContainer = document.getElementById('sum-sources-container');
+            pillsContainer.innerHTML = '';
+            numbersToAdd.forEach(function (num) {
+                var pill = document.createElement('span');
+                pill.className = 'bg-indigo-50 border border-indigo-100 text-indigo-700 text-sm font-extrabold px-3 py-1.5 rounded-xl text-center shadow-sm font-mono';
+                pill.innerText = num;
+                pillsContainer.appendChild(pill);
+            });
+
+            // Determine max digit count (partial products + final result)
+            var maxDigits = 0;
+            numbersToAdd.concat([state.num1 * state.num2]).forEach(function (num) {
+                var d = num.toString().length;
+                if (d > maxDigits) maxDigits = d;
+            });
+
+            var cellGap = 0;    // no gap — borders act as guides
+            var cellW = '2rem'; // width per digit column — generous
+            var pxCellW = 32;   // 2rem in px
+            var cellH = '2rem'; // cell height
+
+            // Calculate digit sums per column position for carry logic
+            var colDigitSums = {};
+            numbersToAdd.forEach(function(num) {
+                var str = num.toString();
+                for (var j = 0; j < str.length; j++) {
+                    var pos = str.length - 1 - j; // 0=units
+                    var digit = parseInt(str[j]);
+                    colDigitSums[pos] = (colDigitSums[pos] || 0) + digit;
+                }
+            });
+
+            // Calculate carry values: carry from position p goes to position p+1
+            window.__expectedCarries = {};
+            for (var p = 0; p < maxDigits; p++) {
+                var sum = colDigitSums[p] || 0;
+                window.__expectedCarries[p + 1] = Math.floor(sum / 10);
+            }
+            window.__expectedCarries[0] = 0; // units column receives no carry
+
+            // Build the entire grid inside #sum-grid as a table
+            var grid = document.getElementById('sum-grid');
+            grid.innerHTML = '';
+
+            // Helper: create a digit cell (span) with subtle border
+            function makeCell(display, color, opts) {
+                opts = opts || {};
+                var span = document.createElement('span');
+                span.style.display = 'inline-flex';
+                span.style.alignItems = 'center';
+                span.style.justifyContent = 'center';
+                span.style.width = cellW;
+                span.style.height = cellH;
+                span.style.boxSizing = 'border-box';
+                span.style.border = '1px solid #e2e8f0'; // subtle grid line
+                span.style.borderRadius = '3px';
+                span.style.margin = '0';
+                span.style.padding = '0 2px';
+
+                if (opts.input) {
+                    // Input cell: inner <input> fills the cell
+                    var inp = document.createElement('input');
+                    inp.type = 'text';
+                    inp.id = opts.inputId || '';
+                    inp.inputMode = 'numeric';
+                    inp.maxLength = 1;
+                    inp.placeholder = '';
+                    inp.style.width = '100%';
+                    inp.style.height = '100%';
+                    inp.style.border = 'none';
+                    inp.style.outline = 'none';
+                    inp.style.textAlign = 'center';
+                    inp.style.fontSize = '1.125rem';
+                    inp.style.fontFamily = 'monospace';
+                    inp.style.fontWeight = '700';
+                    inp.style.padding = '0';
+                    inp.style.background = 'transparent';
+                    inp.style.color = '#4338ca';
+                    inp.className = 'focus:bg-indigo-50';
+                    inp.addEventListener('input', function (e) {
+                        // Keep only last digit typed
+                        if (this.value.length > 1) {
+                            this.value = this.value.slice(-1);
+                        }
+
+                        // Real-time digit validation
+                        var idParts = this.id.split('-');
+                        var digitPos = parseInt(idParts[idParts.length - 1]); // 0=units
+                        var correctSum = state.num1 * state.num2;
+                        var correctStr = correctSum.toString();
+                        var expectedDigit = correctStr[correctStr.length - 1 - digitPos];
+                        if (this.value.length === 1) {
+                            if (this.value === expectedDigit) {
+                                this.style.background = '#a7f3d0';
+                                this.style.color = '#065f46';
+                            } else {
+                                this.style.background = '#fecaca';
+                                this.style.color = '#991b1b';
+                            }
+                        } else {
+                            this.style.background = 'transparent';
+                            this.style.color = '#4338ca';
+                        }
+
+                        // Auto-advance: find next input (previous sibling in the grid)
+                        if (this.value.length === 1) {
+                            var parentRow = this.closest('div');
+                            if (parentRow) {
+                                var inputs = parentRow.querySelectorAll('input');
+                                var idx = Array.prototype.indexOf.call(inputs, this);
+                                if (idx > 0) {
+                                    inputs[idx - 1].focus();
+                                }
+                            }
+                        }
+                    });
+                    span.appendChild(inp);
+                } else if (display === null || display === undefined) {
+                    span.innerHTML = '&nbsp;';
+                    if (opts.dim) {
+                        span.style.color = '#cbd5e1';
+                        span.style.fontSize = '0.75rem';
+                        span.style.fontFamily = 'monospace';
+                    }
+                } else {
+                    span.innerText = display;
+                    if (color) span.style.color = color;
+                    if (opts.bold) span.style.fontWeight = '700';
+                    if (opts.header) {
+                        span.style.fontSize = '0.75rem';
+                        span.style.fontWeight = '700';
+                        span.style.background = '#f8fafc';
+                        span.style.borderBottom = '2px solid #cbd5e1';
+                    } else {
+                        span.style.fontSize = '1.125rem';
+                        span.style.fontFamily = 'monospace';
+                    }
+                }
+                return span;
+            }
+
+            // Helper: create a row
+            function makeRow(cells, opts) {
+                opts = opts || {};
+                var div = document.createElement('div');
+                div.style.display = 'flex';
+                div.style.justifyContent = 'flex-end';
+                div.style.alignItems = 'center';
+                div.style.margin = '0';
+                div.style.padding = '0';
+                cells.forEach(function (c) { div.appendChild(c); });
+                return div;
+            }
+
+            // ---- BUILD GRID ----
+
+            // 1. HEADER ROW — place value labels (MSD left, LSD right)
+            var headerCells = [];
+            for (var h = maxDigits - 1; h >= 0; h--) {
+                var pvColor = PV_COLORS[h] || { text: '#94a3b8' };
+                headerCells.push(makeCell(PV_SHORT[h] || ('E' + h), pvColor.text, { header: true }));
+            }
+            grid.appendChild(makeRow(headerCells));
+
+            // 1.5 CARRY ROW — between header and partial products
+            var carryRow = document.createElement('div');
+            carryRow.style.display = 'flex';
+            carryRow.style.justifyContent = 'flex-end';
+            carryRow.style.alignItems = 'center';
+            carryRow.style.margin = '2px 0';
+
+            for (var h = maxDigits - 1; h >= 0; h--) {
+                var carryCell = document.createElement('span');
+                carryCell.style.display = 'inline-flex';
+                carryCell.style.alignItems = 'center';
+                carryCell.style.justifyContent = 'center';
+                carryCell.style.width = cellW;
+                carryCell.style.height = '1.6rem';
+                carryCell.style.boxSizing = 'border-box';
+                carryCell.style.border = '1px dashed #cbd5e1';
+                carryCell.style.borderRadius = '3px';
+                carryCell.style.margin = '0';
+                carryCell.style.padding = '0';
+                carryCell.style.background = '#fffbeb'; // warm amber background for carry
+
+                var expectedCarry = window.__expectedCarries[h] || 0;
+
+                if (h === 0 || expectedCarry > 0 || colDigitSums[h-1] > 9) {
+                    // Show input for columns that might need carry (or units which is always 0)
+                    var inp = document.createElement('input');
+                    inp.type = 'text';
+                    inp.id = 'carry-input-' + h;
+                    inp.inputMode = 'numeric';
+                    inp.maxLength = 1;
+                    inp.placeholder = expectedCarry > 0 ? '?' : '0';
+                    inp.style.width = '100%';
+                    inp.style.height = '100%';
+                    inp.style.border = 'none';
+                    inp.style.outline = 'none';
+                    inp.style.textAlign = 'center';
+                    inp.style.fontSize = '0.875rem';
+                    inp.style.fontFamily = 'monospace';
+                    inp.style.fontWeight = '700';
+                    inp.style.padding = '0';
+                    inp.style.background = 'transparent';
+                    inp.style.color = '#d97706'; // amber-600
+
+                    (function(pos) {
+                        inp.addEventListener('input', function(e) {
+                            // Keep one digit
+                            if (this.value.length > 1) this.value = this.value.slice(-1);
+
+                            var ex = window.__expectedCarries[pos] || 0;
+                            var userVal = parseInt(this.value);
+
+                            if (this.value.length === 1) {
+                                if (!isNaN(userVal) && userVal === ex) {
+                                    this.style.background = '#a7f3d0'; // green
+                                    this.style.color = '#065f46';
+                                } else if (!isNaN(userVal)) {
+                                    this.style.background = '#fecaca'; // red
+                                    this.style.color = '#991b1b';
+                                }
+                            } else {
+                                this.style.background = 'transparent';
+                                this.style.color = '#d97706';
+                            }
+                        });
+                    })(h);
+
+                    carryCell.appendChild(inp);
+                } else {
+                    carryCell.innerText = '';
+                    carryCell.style.color = '#cbd5e1';
+                    carryCell.style.fontSize = '0.75rem';
+                }
+
+                carryRow.appendChild(carryCell);
+            }
+            grid.appendChild(carryRow);
+
+            // 2. PARTIAL PRODUCT ROWS
+            numbersToAdd.forEach(function (num) {
+                var str = num.toString().padStart(maxDigits, ' ');
+                var cells = [];
+                for (var i = 0; i < maxDigits; i++) {
+                    var ch = str[i];
+                    var colIdx = maxDigits - 1 - i;
+                    var colColor = PV_COLORS[colIdx] || { text: '#334155' };
+                    if (ch !== ' ') {
+                        cells.push(makeCell(ch, colColor.text, { bold: true }));
+                    } else {
+                        cells.push(makeCell(null, null, { dim: true }));
+                    }
+                }
+                grid.appendChild(makeRow(cells));
+            });
+
+            // 3. HORIZONTAL LINE (full width of grid)
+            var lineRow = document.createElement('div');
+            lineRow.style.display = 'flex';
+            lineRow.style.justifyContent = 'flex-end';
+            lineRow.style.padding = '0';
+            var line = document.createElement('div');
+            var lineW = (maxDigits * pxCellW) + ((maxDigits - 1) * cellGap);
+            line.style.width = lineW + 'px';
+            line.style.borderBottom = '3px solid #94a3b8';
+            line.style.margin = '2px 0';
+            lineRow.appendChild(line);
+            grid.appendChild(lineRow);
+
+            // 4. RESULT ROW — + sign first, then inputs MSD→LSD
+            var resultRow = document.createElement('div');
+            resultRow.style.display = 'flex';
+            resultRow.style.justifyContent = 'flex-end';
+            resultRow.style.alignItems = 'center';
+            resultRow.style.paddingTop = '2px';
+
+            // First: + sign (leftmost in the group)
+            var plusSpan = document.createElement('span');
+            plusSpan.style.display = 'inline-flex';
+            plusSpan.style.alignItems = 'center';
+            plusSpan.style.justifyContent = 'center';
+            plusSpan.style.width = cellW;
+            plusSpan.style.height = cellH;
+            plusSpan.style.fontSize = '1.5rem';
+            plusSpan.style.fontWeight = '700';
+            plusSpan.style.color = '#4f46e5';
+            plusSpan.style.border = 'none';
+            plusSpan.innerText = '+';
+            resultRow.appendChild(plusSpan);
+
+            // Then digit inputs, one per column, MSD to LSD
+            // So they visually align under the header which is also MSD→LSD
+            for (var i = maxDigits - 1; i >= 0; i--) {
+                var inpId = 'input-digit-' + i;
+                var cell = makeCell(null, null, { input: true, inputId: inpId });
+                resultRow.appendChild(cell);
+            }
+
+            grid.appendChild(resultRow);
+
+            // Connect individual digit inputs to a validation helper
+            // We store a reference to compute the full sum from digits
+            window.__sumDigits = function () {
+                var val = '';
+                for (var i = maxDigits - 1; i >= 0; i--) {
+                    var inp = document.getElementById('input-digit-' + i);
+                    var d = inp ? inp.value : '';
+                    if (d === '') d = '0';
+                    // i=0 is LSD (units), i=maxDigits-1 is MSD
+                    // We need to build the number MSD→LSD
+                    // So iterate from maxDigits-1 down to 0 and concatenate
+                    val += d;
+                }
+                return parseInt(val) || 0;
+            };
+
+            // Hide previous feedback
+            document.getElementById('sum-feedback').classList.add('hidden');
+        }
+
+        function getCarryDigits() {
+            var carries = {};
+            var grid = document.getElementById('sum-grid');
+            var inputs = grid.querySelectorAll('input[id^="carry-input-"]');
+            inputs.forEach(function(inp) {
+                var idParts = inp.id.split('-');
+                var pos = parseInt(idParts[idParts.length - 1]);
+                var val = inp.value.trim();
+                carries[pos] = val === '' ? 0 : parseInt(val) || 0;
+            });
+            return carries;
+        }
+
+        function validateFinalSum() {
+            var correctSum = state.num1 * state.num2;
+            var feedback = document.getElementById('sum-feedback');
+            feedback.classList.remove('hidden');
+
+            // Read individual digit inputs
+            var maxDigits = state.num1.toString().length + state.num2.toString().length; // safe upper bound
+            // Actually use the stored digit count from the grid
+            var grid = document.getElementById('sum-grid');
+            // Count digit inputs
+            var digitInputs = grid.querySelectorAll('input[id^="input-digit-"]');
+            var numStr = '';
+            // Input IDs go input-digit-0 (units) through input-digit-N (MSD)
+            // Read from MSD to LSD
+            var numDigits = digitInputs.length;
+            var allFilled = true;
+            for (var i = numDigits - 1; i >= 0; i--) {
+                var inp = document.getElementById('input-digit-' + i);
+                var d = inp ? inp.value.trim() : '';
+                if (d === '') {
+                    allFilled = false;
+                    numStr += '0';
+                } else {
+                    numStr += d;
+                }
+            }
+            var userSum = parseInt(numStr) || 0;
+
+            // Color each digit cell
+            var correctStr = correctSum.toString().padStart(numDigits, '0');
+            var allCorrect = true;
+            for (var i = 0; i < numDigits; i++) {
+                var inp = document.getElementById('input-digit-' + i);
+                if (!inp) continue;
+                var userDigit = inp.value.trim();
+                var correctDigit = correctStr[numDigits - 1 - i]; // correctStr MSD-first, index 0 = MSD
+                if (userDigit === correctDigit) {
+                    inp.style.background = '#a7f3d0';
+                    inp.style.color = '#065f46';
+                } else {
+                    inp.style.background = '#fecaca';
+                    inp.style.color = '#991b1b';
+                    allCorrect = false;
+                }
+            }
+
+            // Validate carry digits
+            var expectedCarries = window.__expectedCarries || {};
+            var carriesCorrect = true;
+            var carryErrors = [];
+            var maxCarryPos = numDigits;
+
+            for (var p = 1; p < maxCarryPos; p++) {
+                var expected = expectedCarries[p] || 0;
+                var inp = document.getElementById('carry-input-' + p);
+                if (!inp) continue;
+                var userVal = inp.value.trim();
+                var numVal = userVal === '' ? 0 : parseInt(userVal) || 0;
+
+                if (numVal === expected) {
+                    inp.style.background = '#a7f3d0';
+                    inp.style.color = '#065f46';
+                } else {
+                    inp.style.background = '#fecaca';
+                    inp.style.color = '#991b1b';
+                    carriesCorrect = false;
+                    carryErrors.push({ pos: p, expected: expected, got: numVal });
+                }
+            }
+
+            // Units carry is always 0
+            var unitsCarryInp = document.getElementById('carry-input-0');
+            if (unitsCarryInp) {
+                var uv = unitsCarryInp.value.trim();
+                if (uv === '' || parseInt(uv) === 0) {
+                    unitsCarryInp.style.background = '#a7f3d0';
+                    unitsCarryInp.style.color = '#065f46';
+                } else {
+                    unitsCarryInp.style.background = '#fecaca';
+                    unitsCarryInp.style.color = '#991b1b';
+                    carriesCorrect = false;
+                }
+            }
+
+            if (allCorrect && carriesCorrect) {
+                // Full success
+                feedback.className = 'p-3.5 rounded-xl text-sm flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200';
+                feedback.innerHTML = '<i class="fa-solid fa-circle-check text-lg"></i> <div><strong>\u00a1Excelente!</strong> Suma y llevo correctos. Has completado todos los pasos. \u00a1Felicitaciones!</div>';
+                setTimeout(function () { triggerCelebration(); }, 1500);
+            } else if (allCorrect && !carriesCorrect) {
+                // Sum is right but carries are wrong
+                feedback.className = 'p-3.5 rounded-xl text-sm flex items-center gap-2 bg-amber-50 text-amber-800 border border-amber-200';
+                var carryMsg = '';
+                carryErrors.forEach(function(err) {
+                    carryMsg += ' en ' + (PV_NAMES[err.pos] || 'posici\u00f3n ' + err.pos) + ' deber\u00eda ser <strong>' + err.expected + '</strong>, pusiste ' + err.got + '.';
+                });
+                feedback.innerHTML = '<i class="fa-solid fa-circle-exclamation text-lg"></i> <div><strong>El resultado final est\u00e1 bien,</strong> pero revisa los n\u00fameros que llevaste (arriba en amarillo).' + carryMsg + '</div>';
+            } else {
+                // Sum is wrong
+                feedback.className = 'p-3.5 rounded-xl text-sm flex items-center gap-2 bg-amber-50 text-amber-800 border border-amber-200';
+                feedback.innerHTML = '<i class="fa-solid fa-circle-exclamation text-lg"></i> <div><strong>La suma no coincide.</strong> Revisa los d\u00edgitos en rojo y los n\u00fameros que llevaste. Recuerda sumar columna por columna desde la derecha (Unidades) hacia la izquierda. \u00a1T\u00f3mate tu tiempo!</div>';
+            }
+        }
+
+        /* =============================================
+           FOCUSED MODE TOGGLE
+           ============================================= */
+        function toggleFocusedMode() {
+            state.focusedMode = !state.focusedMode;
+            document.body.classList.toggle('focused-mode', state.focusedMode);
+            var btnText = document.getElementById('focus-toggle-text');
+            if (btnText) btnText.innerText = state.focusedMode ? 'Salir del modo' : 'Modo Enfocado';
+        }
+
+        function showTableModal() {
+            // Temporarily turn off focused mode to show the table
+            var wasFocused = state.focusedMode;
+            toggleFocusedMode(); // toggles it off
+            // Scroll to the table area
+            var aside = document.querySelector('aside');
+            if (aside) aside.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        /* =============================================
+           CELEBRATION / RESET
+           ============================================= */
+        function triggerCelebration() {
+            document.getElementById('final-eq-num1').innerText = state.num1.toLocaleString('es-MX');
+            document.getElementById('final-eq-num2').innerText = state.num2.toLocaleString('es-MX');
+            document.getElementById('final-eq-result').innerText = (state.num1 * state.num2).toLocaleString('es-MX');
+            goToStage(4);
+        }
+
+        function resetApp() {
+            // Clear input values
+            document.getElementById('custom-num1').value = '';
+            document.getElementById('custom-num2').value = '';
+            document.getElementById('setup-warning').classList.add('hidden');
+            // Exit focused mode if active
+            if (state.focusedMode) {
+                state.focusedMode = false;
+                document.body.classList.remove('focused-mode');
+                var btnText = document.getElementById('focus-toggle-text');
+                if (btnText) btnText.innerText = 'Modo Enfocado';
+            }
+            // Clear table selection
+            clearTableSelection();
+            // Reset state
+            state.num1 = 0;
+            state.num2 = 0;
+            state.decomp1 = [];
+            state.decomp2 = [];
+            state.cellValues = {};
+            state.cellMeta = {};
+            state.selectedCell = null;
+            state.stage = 0;
+            goToStage(0);
+        }
+    </script>
+    <!-- Position info tooltip -->
+    <div id="pos-tooltip" class="hidden fixed z-50 bg-white border-2 rounded-xl shadow-xl p-3 min-w-[200px] transition-opacity duration-150 pointer-events-none">
+        <div class="flex items-center gap-2 mb-1.5">
+            <i class="fa-solid fa-location-dot text-indigo-500 text-xs"></i>
+            <span id="pos-tooltip-name" class="font-bold text-sm text-slate-800"></span>
+        </div>
+        <div class="border-t border-slate-100 pt-1.5 mt-1 space-y-0.5">
+            <div class="flex justify-between text-xs">
+                <span class="text-slate-500">Dígito:</span>
+                <span id="pos-tooltip-digit" class="font-bold text-slate-700"></span>
+            </div>
+            <div class="flex justify-between text-xs">
+                <span class="text-slate-500">Factor:</span>
+                <span id="pos-tooltip-factor" class="font-bold text-slate-700"></span>
+            </div>
+            <div class="flex justify-between text-xs">
+                <span class="text-slate-500">Valor:</span>
+                <span id="pos-tooltip-value" class="font-bold text-indigo-600"></span>
+            </div>
+            <div class="border-t border-dashed border-slate-200 pt-1.5 mt-1.5">
+                <p id="pos-tooltip-explanation" class="text-xs text-slate-600 italic leading-relaxed"></p>
+            </div>
+        </div>
+    </div>
+    
+</body>
+</html>
